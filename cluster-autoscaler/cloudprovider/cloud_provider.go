@@ -72,6 +72,8 @@ const (
 	OVHcloudProviderName = "ovhcloud"
 	// LinodeProviderName gets the provider name of linode
 	LinodeProviderName = "linode"
+	// ReclusterProviderName gets the provider name of recluster
+	ReclusterProviderName = "recluster"
 	// ScalewayProviderName gets the provider name of scaleway
 	ScalewayProviderName = "scaleway"
 	// VolcengineProviderName gets the provider name of volcengine

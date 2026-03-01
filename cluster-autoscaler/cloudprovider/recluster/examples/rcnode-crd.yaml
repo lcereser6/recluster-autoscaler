@@ -1,0 +1,193 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: rcnodes.recluster.io
+spec:
+  group: recluster.io
+  names:
+    kind: RcNode
+    listKind: RcNodeList
+    plural: rcnodes
+    singular: rcnode
+    shortNames:
+      - rcn
+  scope: Cluster
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Node Group
+          type: string
+          jsonPath: .spec.nodeGroup
+        - name: Desired
+          type: string
+          jsonPath: .spec.desiredPhase
+        - name: Current
+          type: string
+          jsonPath: .status.currentPhase
+        - name: Wake Method
+          type: string
+          jsonPath: .spec.activation.wakeMethod
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              type: object
+              required:
+                - activation
+              properties:
+                nodeGroup:
+                  type: string
+                  description: Logical group this node belongs to
+                desiredPhase:
+                  type: string
+                  enum: [Online, Offline, Standby]
+                  default: Offline
+                  description: Desired operational state of the node
+                resources:
+                  type: object
+                  properties:
+                    allocatable:
+                      type: object
+                      properties:
+                        cpu:
+                          anyOf:
+                            - type: integer
+                            - type: string
+                          x-kubernetes-int-or-string: true
+                        memory:
+                          anyOf:
+                            - type: integer
+                            - type: string
+                          x-kubernetes-int-or-string: true
+                        pods:
+                          anyOf:
+                            - type: integer
+                            - type: string
+                          x-kubernetes-int-or-string: true
+                    systemReserved:
+                      type: object
+                      properties:
+                        cpu:
+                          anyOf:
+                            - type: integer
+                            - type: string
+                          x-kubernetes-int-or-string: true
+                        memory:
+                          anyOf:
+                            - type: integer
+                            - type: string
+                          x-kubernetes-int-or-string: true
+                compute:
+                  type: object
+                  properties:
+                    architecture:
+                      type: string
+                      enum: [amd64, arm64]
+                    vendor:
+                      type: string
+                    model:
+                      type: string
+                    cores:
+                      type: integer
+                    threads:
+                      type: integer
+                memory:
+                  type: object
+                  properties:
+                    total:
+                      anyOf:
+                        - type: integer
+                        - type: string
+                      x-kubernetes-int-or-string: true
+                    type:
+                      type: string
+                storage:
+                  type: object
+                  properties:
+                    total:
+                      anyOf:
+                        - type: integer
+                        - type: string
+                      x-kubernetes-int-or-string: true
+                    type:
+                      type: string
+                activation:
+                  type: object
+                  required:
+                    - wakeMethod
+                  properties:
+                    wakeMethod:
+                      type: string
+                      enum: [wol, smartplug, ssh]
+                    wolConfig:
+                      type: object
+                      properties:
+                        macAddress:
+                          type: string
+                        broadcastAddress:
+                          type: string
+                    smartPlugConfig:
+                      type: object
+                      properties:
+                        host:
+                          type: string
+                        port:
+                          type: integer
+                        plugId:
+                          type: string
+                    sshConfig:
+                      type: object
+                      properties:
+                        host:
+                          type: string
+                        port:
+                          type: integer
+                        user:
+                          type: string
+                        wakeCommand:
+                          type: string
+                labels:
+                  type: object
+                  additionalProperties:
+                    type: string
+            status:
+              type: object
+              properties:
+                currentPhase:
+                  type: string
+                  enum: [Online, Offline, Standby]
+                message:
+                  type: string
+                lastTransitionTime:
+                  type: string
+                  format: date-time
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      status:
+                        type: string
+                      lastTransitionTime:
+                        type: string
+                        format: date-time
+                      reason:
+                        type: string
+                      message:
+                        type: string

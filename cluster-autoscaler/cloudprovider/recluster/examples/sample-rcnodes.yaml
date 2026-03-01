@@ -1,0 +1,109 @@
+---
+apiVersion: recluster.io/v1
+kind: RcNode
+metadata:
+  name: worker-node-1
+spec:
+  nodeGroup: general-workers
+  desiredPhase: Offline
+  resources:
+    allocatable:
+      cpu: "4"
+      memory: "16Gi"
+      pods: "110"
+    systemReserved:
+      cpu: "500m"
+      memory: "1Gi"
+  compute:
+    architecture: amd64
+    vendor: Intel
+    model: "Core i7-10700"
+    cores: 8
+    threads: 16
+  memory:
+    total: "16Gi"
+    type: DDR4
+  storage:
+    total: "500Gi"
+    type: SSD
+  activation:
+    wakeMethod: wol
+    wolConfig:
+      macAddress: "AA:BB:CC:DD:EE:01"
+      broadcastAddress: "192.168.1.255"
+  labels:
+    node-type: compute
+    location: rack-1
+---
+apiVersion: recluster.io/v1
+kind: RcNode
+metadata:
+  name: worker-node-2
+spec:
+  nodeGroup: general-workers
+  desiredPhase: Offline
+  resources:
+    allocatable:
+      cpu: "8"
+      memory: "32Gi"
+      pods: "110"
+    systemReserved:
+      cpu: "1"
+      memory: "2Gi"
+  compute:
+    architecture: amd64
+    vendor: AMD
+    model: "Ryzen 9 5900X"
+    cores: 12
+    threads: 24
+  memory:
+    total: "32Gi"
+    type: DDR4
+  storage:
+    total: "1Ti"
+    type: NVMe
+  activation:
+    wakeMethod: wol
+    wolConfig:
+      macAddress: "AA:BB:CC:DD:EE:02"
+      broadcastAddress: "192.168.1.255"
+  labels:
+    node-type: compute
+    location: rack-1
+---
+apiVersion: recluster.io/v1
+kind: RcNode
+metadata:
+  name: arm-worker-1
+spec:
+  nodeGroup: arm-workers
+  desiredPhase: Offline
+  resources:
+    allocatable:
+      cpu: "4"
+      memory: "8Gi"
+      pods: "110"
+    systemReserved:
+      cpu: "200m"
+      memory: "512Mi"
+  compute:
+    architecture: arm64
+    vendor: Broadcom
+    model: "BCM2711"
+    cores: 4
+    threads: 4
+  memory:
+    total: "8Gi"
+    type: LPDDR4
+  storage:
+    total: "128Gi"
+    type: SD
+  activation:
+    wakeMethod: smartplug
+    smartPlugConfig:
+      host: "192.168.1.100"
+      port: 9999
+      plugId: "plug-1"
+  labels:
+    node-type: arm-compute
+    location: rack-2
